@@ -1,1 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Chatbot</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f2f2f2;
+        transition: 0.5s;
+    }
+    .chat-container {
+        width: 380px;
+        height: 550px;
+        background: white;
+        margin: 40px auto;
+        border-radius: 12px;
+        box-shadow: 0 0 15px #bbb;
+        display: flex;
+        flex-direction: column;
+    }
+    /* Header */
+    .header {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        background: #007bff;
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+    .header img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+
+    /* Chat area */
+    .chat-box {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+    }
+    .msg {
+        margin: 10px 0;
+        padding: 10px;
+        max-width: 80%;
+        border-radius: 10px;
+    }
+    .user {
+        background: #d1e7ff;
+        margin-left: auto;
+    }
+    .bot {
+        background: #e8e8e8;
+        margin-right: auto;
+    }
+
+    /* Input area */
+    .input-area {
+        display: flex;
+        border-top: 1px solid #ddd;
+    }
+    input {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        outline: none;
+        font-size: 15px;
+    }
+    button {
+        width: 70px;
+        border: none;
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+    }
+
+    /* Dark Mode */
+    .dark {
+        background: #1a1a1a;
+    }
+    .dark .chat-container {
+        background: #2c2c2c;
+        color: white;
+        box-shadow: 0 0 15px #000;
+    }
+    .dark .user {
+        background: #004c99;
+    }
+    .dark .bot {
+        background: #444;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <!-- Header with profile picture -->
+    <div class="header">
+        <img src="https://i.postimg.cc/66KXShf6/bot.png">
+        <h3>Smart Chatbot</h3>
+    </div>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div id="typing" class="msg bot" style="display:none;font-style:italic;opacity:0.7;">
+        Bot is typing...
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type a message..." />
+        <button onclick="sendMessage()">Send</button>
+        <button onclick="voiceInput()">🎤</button>
+    </div>
+</div>
+
+<!-- DARK MODE TOGGLE BUTTON -->
+<button onclick="toggleDarkMode()" style="
+    margin:auto;
+    display:block;
+    padding:10px 18px;
+    margin-top:20px;
+    background:black;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;">
+    Dark Mode
+</button>
+
+
+<script>
+    // -----------------------
+    // Smart Bot Replies
+    // -----------------------
+    function botReply(message) {
+        message = message.toLowerCase();
+
+        const responses = {
+            greetings: ["hi", "hello", "hey"],
+            name: ["what is your name", "your name"],
+            college: ["college", "devagiri"],
+            thanks: ["thanks", "thank you"],
+            bye: ["bye", "good night"]
+        };
+
+        if (responses.greetings.some(w => message.includes(w)))
+            return "Hello! How can I help you today? 😊";
+
+        if (responses.name.some(w => message.includes(w)))
+            return "I am Mariya's JavaScript chatbot! 🤖";
+
+        if (responses.college.some(w => message.includes(w)))
+            return "You study at St. Joseph’s College Devagiri, right? 🎓";
+
+        if (responses.thanks.some(w => message.includes(w)))
+            return "You're welcome! 💙";
+
+        if (responses.bye.some(w => message.includes(w)))
+            return "Goodbye! Take care 🌼";
+
+        // Default smart response
+        return "Hmm... I didn’t understand. Try asking something else! 🙂";
+    }
+
+
+    // ----------------------
+    // Send Message Function
+    // ----------------------
+    function sendMessage() {
+        let input = document.getElementById("userInput");
+        let message = input.value.trim();
+        if (message === "") return;
+
+        let chatBox = document.getElementById("chatBox");
+
+        chatBox.innerHTML += `<div class="msg user">${message}</div>`;
+        input.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        showTyping();
+
+        setTimeout(() => {
+            hideTyping();
+            let reply = botReply(message);
+            chatBox.innerHTML += `<div class="msg bot">${reply}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 1200);
+    }
+
+    // ----------------------
+    // Typing animation
+    // ----------------------
+    function showTyping() {
+        document.getElementById("typing").style.display = "block";
+    }
+    function hideTyping() {
+        document.getElementById("typing").style.display = "none";
+    }
+
+    // ----------------------
+    // Dark Mode Toggle
+    // ----------------------
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark");
+    }
+
+    // ----------------------
+    // Voice Input (Speech-to-Text)
+    // ----------------------
+    function voiceInput() {
+        let recognition = new webkitSpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.start();
+
+        recognition.onresult = function(event) {
+            let said = event.results[0][0].transcript;
+            document.getElementById("userInput").value = said;
+        }
+    }
+</script>
+
+</body>
+</html>
 
